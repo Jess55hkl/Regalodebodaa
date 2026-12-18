@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&iexcl;Felicidades por su boda! &mdash; Javier y Juliana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px 96px;
+      background: radial-gradient(circle at top, #efe8de 0%, #e4d9ca 100%);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #2f2a25;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* PANTALLA 1: SOBRE CERRADO */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envelope-stage.hide {
+      opacity: 0;
+      transform: scale(0.92) translateY(-14px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #8c734b;
+      font-weight: 600;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 280px;
+      height: 185px;
+      background: #fdfbf7;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(74, 58, 36, 0.16), 0 0 0 1px rgba(196, 169, 118, 0.45);
+      overflow: hidden;
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(32deg, #f4eee4 50%, transparent 50.4%) bottom left / 50% 100% no-repeat,
+        linear-gradient(328deg, #f4eee4 50%, transparent 50.4%) bottom right / 50% 100% no-repeat;
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 108px;
+      background: #fbf8f2;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      filter: drop-shadow(0 3px 6px rgba(90, 70, 40, 0.12));
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      z-index: 3;
+    }
+
+    .envelope-stage.opening .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 82px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e4cb96, #b7924f);
+      box-shadow: 0 6px 14px rgba(122, 92, 38, 0.35), inset 0 0 0 3px rgba(255, 248, 232, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffaf0;
+      font-size: 20px;
+      z-index: 4;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .envelope-stage.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+    }
+
+    .tap-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #d7c094;
+      color: #5b4a32;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 6px 16px rgba(90, 70, 40, 0.08);
+    }
+
+    /* PANTALLA 2: TARJETA DEL REGALO */
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 22px 50px rgba(72, 56, 36, 0.14);
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+      pointer-events: none;
+      position: absolute;
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .card-inner {
+      border: 1.5px solid #dfd0b3;
+      border-radius: 14px;
+      padding: 24px 20px 22px;
+      text-align: center;
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      color: #b4904d;
+      font-size: 14px;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      width: 36px;
+      height: 1px;
+      background: #d7c39c;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #241f1a;
+      margin-bottom: 18px;
+    }
+
+    .gift-box {
+      background: #fbf8f1;
+      border: 1px solid #d9c396;
+      border-radius: 14px;
+      padding: 18px 14px;
+      margin-bottom: 18px;
+    }
+
+    .gift-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #967b4c;
+      margin-bottom: 6px;
+    }
+
+    .amount {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #221d18;
+      margin-bottom: 8px;
+    }
+
+    .via-binance {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b5e4f;
+    }
+
+    .diamond {
+      color: #c29b51;
+      font-size: 11px;
+    }
+
+    .message {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #544b42;
+      margin: 0 auto 18px;
+      max-width: 290px;
+    }
+
+    .divider {
+      width: 44px;
+      height: 1px;
+      background: #d7c39c;
+      margin: 0 auto 16px;
+    }
+
+    .from-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #8f7a5a;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .signature {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #241f1a;
+      margin-bottom: 20px;
+    }
+
+    .celebrate-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #fdfaf4;
+      border: 1px solid #d8c194;
+      color: #5a4830;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .celebrate-btn:active {
+      transform: scale(0.96);
+      background: #f6eedf;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Paso 1: Sobre cerrado -->
+  <div class="envelope-stage" id="envelopeStage" role="button" tabindex="0" aria-label="Abrir regalo de bodas">
+    <p class="envelope-kicker">Tienen un detalle especial</p>
+    <div class="envelope-wrapper">
+      <div class="envelope-flap"></div>
+      <div class="envelope-body"></div>
+      <div class="wax-seal">&#10022;</div>
+    </div>
+    <span class="tap-hint">Toca el sobre para abrir &#128140;</span>
+  </div>
+
+  <!-- Paso 2: Tarjeta del regalo -->
+  <main class="card" id="giftCard" aria-hidden="true">
+    <div class="card-inner">
+      <div class="ornament">&#10022;</div>
+      <h1>&iexcl;Felicidades por su boda!</h1>
+
+      <section class="gift-box">
+        <p class="gift-label">Nuestro regalo para ustedes</p>
+        <p class="amount">$50 USD</p>
+        <p class="via-binance"><span class="diamond">&#9670;</span> V&iacute;a Binance</p>
+      </section>
+
+      <p class="message">
+        Los queremos mucho. Que Dios los bendiga siempre y llene esta nueva etapa de amor, paz y felicidad.
+      </p>
+
+      <div class="divider"></div>
+
+      <p class="from-label">Con mucho cari&ntilde;o,</p>
+      <p class="signature">Javier y Juliana</p>
+
+      <button class="celebrate-btn" id="celebrateBtn" type="button">
+        Celebrar de nuevo &#10024;
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const envelopeStage = document.getElementById('envelopeStage');
+    const giftCard = document.getElementById('giftCard');
+    const celebrateBtn = document.getElementById('celebrateBtn');
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#d4af37', '#e8cf8b', '#b88c3c', '#ffffff', '#f2e3c6', '#c9a66b'];
+
+    function launchConfetti() {
+      const originX = canvas.width / 2;
+      const originY = canvas.height * 0.42;
+
+      for (let i = 0; i < 95; i++) {
+        const angle = (Math.random() * Math.PI * 2);
+        const speed = 4 + Math.random() * 9;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.22 + Math.random() * 0.08,
+          drag: 0.985,
+          opacity: 1
+        });
+      }
+
+      if (!animationId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.opacity > 0.02 && p.y < canvas.height + 40);
+
+      for (const p of particles) {
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        if (p.y > canvas.height * 0.72) {
+          p.opacity -= 0.025;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.opacity, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      } else {
+        animationId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function openEnvelope() {
+      if (envelopeStage.classList.contains('opening')) return;
+      envelopeStage.classList.add('opening');
+
+      setTimeout(() => {
+        envelopeStage.classList.add('hide');
+        giftCard.classList.add('show');
+        giftCard.setAttribute('aria-hidden', 'false');
+        launchConfetti();
+      }, 420);
+    }
+
+    envelopeStage.addEventListener('click', openEnvelope);
+    envelopeStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+    });
+    celebrateBtn.addEventListener('click', launchConfetti);
+  </script>
+</body>
+</html>
