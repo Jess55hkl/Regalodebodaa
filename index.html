@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>&iexcl;Felicidades por su boda! &mdash; Javier y Juliana</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,16 +16,21 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      height: 100%;
+    }
+
     body {
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 16px 96px;
+      padding: 20px 16px;
       background: radial-gradient(circle at top, #efe8de 0%, #e4d9ca 100%);
       font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #2f2a25;
-      overflow-x: hidden;
+      overflow: hidden;
+      touch-action: manipulation;
     }
 
     #confetti-canvas {
@@ -34,26 +39,34 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
     }
 
-    /* PANTALLA 1: SOBRE CERRADO */
-    .envelope-stage {
+    /* Utilidad para alternar pantallas */
+    .stage {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      gap: 22px;
+      justify-content: center;
       transition: opacity 0.45s ease, transform 0.45s ease;
-      cursor: pointer;
-      user-select: none;
     }
 
-    .envelope-stage.hide {
+    .stage.hidden {
       opacity: 0;
-      transform: scale(0.92) translateY(-14px);
+      transform: scale(0.94);
       pointer-events: none;
       position: absolute;
+      visibility: hidden;
+    }
+
+    /* =========================================
+       PANTALLA 1: SOBRE + BOTON TRAVIESO
+       ========================================= */
+    .envelope-stage {
+      text-align: center;
+      gap: 20px;
+      user-select: none;
     }
 
     .envelope-kicker {
@@ -73,6 +86,7 @@
       box-shadow: 0 18px 40px rgba(74, 58, 36, 0.16), 0 0 0 1px rgba(196, 169, 118, 0.45);
       overflow: hidden;
       animation: float 3.2s ease-in-out infinite;
+      cursor: pointer;
     }
 
     @keyframes float {
@@ -131,46 +145,261 @@
       opacity: 0;
     }
 
-    .tap-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 1px solid #d7c094;
-      color: #5b4a32;
-      font-size: 13px;
+    .tease-msg {
+      min-height: 24px;
+      max-width: 300px;
+      font-size: 13.5px;
       font-weight: 500;
-      box-shadow: 0 6px 16px rgba(90, 70, 40, 0.08);
+      color: #6b5434;
+      transition: opacity 0.25s ease;
     }
 
-    /* PANTALLA 2: TARJETA DEL REGALO */
+    .btn-slot {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .runaway-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cfa968;
+      color: #4c3b23;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(90, 70, 40, 0.14);
+      transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.18s ease,
+                  background 0.25s ease,
+                  color 0.25s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .runaway-btn.ready {
+      background: linear-gradient(135deg, #c9a156, #a98038);
+      border-color: #9e7630;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(154, 114, 44, 0.35);
+      animation: pulseReady 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseReady {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* =========================================
+       PANTALLA 2: MINI-JUEGO ATRAPA TU REGALO
+       ========================================= */
+    .game-card {
+      width: 100%;
+      max-width: 400px;
+      height: min(84dvh, 620px);
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 22px 50px rgba(72, 56, 36, 0.15);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-inner {
+      flex: 1;
+      border: 1.5px solid #dfd0b3;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fcfaf5;
+    }
+
+    .game-header {
+      padding: 16px 16px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #eadec9;
+      text-align: center;
+    }
+
+    .game-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #241f1a;
+      margin-bottom: 4px;
+    }
+
+    .game-sub {
+      font-size: 12px;
+      color: #776855;
+      margin-bottom: 12px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b5535;
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: 15px;
+      color: #241f1a;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #efe6d5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #d8b56c, #b5893a);
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .game-toast {
+      margin-top: 8px;
+      min-height: 18px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9e7630;
+    }
+
+    .game-toast.warn {
+      color: #b54d4d;
+    }
+
+    .game-arena {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      background: radial-gradient(circle at center, #fffdf9 0%, #f5ede0 100%);
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      will-change: transform;
+    }
+
+    .falling-item.bill {
+      background: radial-gradient(circle at 30% 30%, #fff7e0, #f3dca2);
+      border: 1.5px solid #cca352;
+      box-shadow: 0 6px 14px rgba(164, 124, 48, 0.22);
+    }
+
+    .falling-item.heart {
+      background: radial-gradient(circle at 30% 30%, #fff5f6, #fbdce2);
+      border: 1.5px solid #e2a2b0;
+      box-shadow: 0 6px 14px rgba(186, 98, 118, 0.18);
+    }
+
+    .falling-item.trap {
+      background: #ffffff;
+      border: 1.5px dashed #c8bbae;
+      box-shadow: 0 4px 10px rgba(80, 68, 56, 0.12);
+    }
+
+    .item-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .item-tag {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #4f3d23;
+    }
+
+    .falling-item.trap .item-tag {
+      color: #8c6a64;
+      font-size: 9px;
+    }
+
+    .pop-text {
+      position: absolute;
+      font-size: 15px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 15;
+      animation: popUp 0.7s ease forwards;
+      white-space: nowrap;
+    }
+
+    .pop-text.good {
+      color: #9f7529;
+    }
+
+    .pop-text.love {
+      color: #c25b72;
+    }
+
+    .pop-text.bad {
+      color: #b54d4d;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); }
+    }
+
+    .arena-shake {
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* =========================================
+       PANTALLA 3: TARJETA DEL REGALO
+       ========================================= */
     .card {
       width: 100%;
-      max-width: 380px;
+      max-width: 385px;
       background: #ffffff;
       border-radius: 22px;
       padding: 10px;
       box-shadow: 0 22px 50px rgba(72, 56, 36, 0.14);
-      opacity: 0;
-      transform: translateY(24px) scale(0.96);
-      pointer-events: none;
-      position: absolute;
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .card.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-      position: relative;
     }
 
     .card-inner {
       border: 1.5px solid #dfd0b3;
       border-radius: 14px;
-      padding: 24px 20px 22px;
+      padding: 28px 22px 24px;
       text-align: center;
     }
 
@@ -179,7 +408,7 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       color: #b4904d;
       font-size: 14px;
     }
@@ -194,19 +423,19 @@
 
     h1 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 27px;
+      font-size: 28px;
       line-height: 1.2;
       font-weight: 700;
       color: #241f1a;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .gift-box {
       background: #fbf8f1;
       border: 1px solid #d9c396;
       border-radius: 14px;
-      padding: 18px 14px;
-      margin-bottom: 18px;
+      padding: 20px 14px;
+      margin-bottom: 20px;
     }
 
     .gift-label {
@@ -220,7 +449,7 @@
 
     .amount {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 42px;
+      font-size: 44px;
       font-weight: 700;
       line-height: 1.1;
       color: #221d18;
@@ -245,15 +474,15 @@
       font-size: 14px;
       line-height: 1.6;
       color: #544b42;
-      margin: 0 auto 18px;
-      max-width: 290px;
+      margin: 0 auto 20px;
+      max-width: 295px;
     }
 
     .divider {
       width: 44px;
       height: 1px;
       background: #d7c39c;
-      margin: 0 auto 16px;
+      margin: 0 auto 18px;
     }
 
     .from-label {
@@ -267,10 +496,17 @@
 
     .signature {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 26px;
+      font-size: 27px;
       font-weight: 700;
       color: #241f1a;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .celebrate-btn {
@@ -278,14 +514,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 20px;
+      padding: 11px 22px;
       border-radius: 999px;
       background: #fdfaf4;
       border: 1px solid #d8c194;
       color: #5a4830;
       font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       transition: background 0.2s ease, transform 0.15s ease;
     }
@@ -294,58 +530,102 @@
       transform: scale(0.96);
       background: #f6eedf;
     }
+
+    .replay-link {
+      background: none;
+      border: none;
+      color: #937d5c;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
   </style>
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Paso 1: Sobre cerrado -->
-  <div class="envelope-stage" id="envelopeStage" role="button" tabindex="0" aria-label="Abrir regalo de bodas">
+  <!-- PANTALLA 1: SOBRE + BOTON TRAVIESO -->
+  <section class="stage envelope-stage" id="envelopeStage">
     <p class="envelope-kicker">Tienen un detalle especial</p>
-    <div class="envelope-wrapper">
+    <div class="envelope-wrapper" id="envelopeBox" aria-label="Sobre de regalo">
       <div class="envelope-flap"></div>
       <div class="envelope-body"></div>
       <div class="wax-seal">&#10022;</div>
     </div>
-    <span class="tap-hint">Toca el sobre para abrir &#128140;</span>
-  </div>
-
-  <!-- Paso 2: Tarjeta del regalo -->
-  <main class="card" id="giftCard" aria-hidden="true">
-    <div class="card-inner">
-      <div class="ornament">&#10022;</div>
-      <h1>&iexcl;Felicidades por su boda!</h1>
-
-      <section class="gift-box">
-        <p class="gift-label">Nuestro regalo para ustedes</p>
-        <p class="amount">$50 USD</p>
-        <p class="via-binance"><span class="diamond">&#9670;</span> V&iacute;a Binance</p>
-      </section>
-
-      <p class="message">
-        Los queremos mucho. Que Dios los bendiga siempre y llene esta nueva etapa de amor, paz y felicidad.
-      </p>
-
-      <div class="divider"></div>
-
-      <p class="from-label">Con mucho cari&ntilde;o,</p>
-      <p class="signature">Javier y Juliana</p>
-
-      <button class="celebrate-btn" id="celebrateBtn" type="button">
-        Celebrar de nuevo &#10024;
+    <p class="tease-msg" id="teaseMsg">Presionen el bot&oacute;n para reclamar su regalo</p>
+    <div class="btn-slot">
+      <button class="runaway-btn" id="runawayBtn" type="button">
+        Abrir regalo &#128140;
       </button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: MINI-JUEGO ATRAPA TU REGALO -->
+  <section class="stage hidden" id="gameStage" aria-hidden="true">
+    <div class="game-card">
+      <div class="game-inner">
+        <div class="game-header">
+          <h2 class="game-title">&iexcl;Atrapa tu regalo!</h2>
+          <p class="game-sub">Toca los billetes y corazones. &iexcl;Evita las facturas y los platos!</p>
+          <div class="score-row">
+            <span>Progreso del regalo</span>
+            <span class="score-value" id="scoreText">$0 / $50 USD</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="game-toast" id="gameToast">&iexcl;A atraparlos!</p>
+        </div>
+        <div class="game-arena" id="gameArena"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: TARJETA OFICIAL -->
+  <main class="stage hidden" id="giftStage" aria-hidden="true">
+    <div class="card">
+      <div class="card-inner">
+        <div class="ornament">&#10022;</div>
+        <h1>&iexcl;Felicidades por su boda!</h1>
+
+        <section class="gift-box">
+          <p class="gift-label">Nuestro regalo para ustedes</p>
+          <p class="amount">$50 USD</p>
+          <p class="via-binance"><span class="diamond">&#9670;</span> V&iacute;a Binance</p>
+        </section>
+
+        <p class="message">
+          Los queremos mucho. Que Dios los bendiga siempre y llene esta nueva etapa de amor, paz y felicidad.
+        </p>
+
+        <div class="divider"></div>
+
+        <p class="from-label">Con mucho cari&ntilde;o,</p>
+        <p class="signature">Javier y Juliana</p>
+
+        <div class="card-actions">
+          <button class="celebrate-btn" id="celebrateBtn" type="button">
+            Celebrar de nuevo &#10024;
+          </button>
+          <button class="replay-link" id="replayBtn" type="button">
+            Volver a jugar
+          </button>
+        </div>
+      </div>
     </div>
   </main>
 
   <script>
-    const envelopeStage = document.getElementById('envelopeStage');
-    const giftCard = document.getElementById('giftCard');
-    const celebrateBtn = document.getElementById('celebrateBtn');
+    /* =========================================
+       CONFETI
+       ========================================= */
     const canvas = document.getElementById('confetti-canvas');
     const ctx = canvas.getContext('2d');
-
     let particles = [];
-    let animationId = null;
+    let confettiAnimId = null;
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
@@ -354,22 +634,22 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    const colors = ['#d4af37', '#e8cf8b', '#b88c3c', '#ffffff', '#f2e3c6', '#c9a66b'];
+    const confettiColors = ['#d4af37', '#e8cf8b', '#b88c3c', '#ffffff', '#f4b6c2', '#c9a66b'];
 
-    function launchConfetti() {
+    function launchConfetti(count = 100) {
       const originX = canvas.width / 2;
       const originY = canvas.height * 0.42;
 
-      for (let i = 0; i < 95; i++) {
-        const angle = (Math.random() * Math.PI * 2);
-        const speed = 4 + Math.random() * 9;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 9.5;
         particles.push({
           x: originX,
           y: originY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 4,
           size: 5 + Math.random() * 6,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
           rotation: Math.random() * 360,
           vRot: (Math.random() - 0.5) * 12,
           gravity: 0.22 + Math.random() * 0.08,
@@ -378,9 +658,7 @@
         });
       }
 
-      if (!animationId) {
-        animateConfetti();
-      }
+      if (!confettiAnimId) animateConfetti();
     }
 
     function animateConfetti() {
@@ -393,9 +671,7 @@
         p.x += p.vx;
         p.y += p.vy;
         p.rotation += p.vRot;
-        if (p.y > canvas.height * 0.72) {
-          p.opacity -= 0.025;
-        }
+        if (p.y > canvas.height * 0.72) p.opacity -= 0.025;
 
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -407,30 +683,306 @@
       }
 
       if (particles.length > 0) {
-        animationId = requestAnimationFrame(animateConfetti);
+        confettiAnimId = requestAnimationFrame(animateConfetti);
       } else {
-        animationId = null;
+        confettiAnimId = null;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
 
-    function openEnvelope() {
-      if (envelopeStage.classList.contains('opening')) return;
+    /* =========================================
+       PANTALLA 1: BOTON TRAVIESO
+       ========================================= */
+    const envelopeStage = document.getElementById('envelopeStage');
+    const envelopeBox = document.getElementById('envelopeBox');
+    const runawayBtn = document.getElementById('runawayBtn');
+    const teaseMsg = document.getElementById('teaseMsg');
+    const gameStage = document.getElementById('gameStage');
+    const giftStage = document.getElementById('giftStage');
+
+    let escapes = 0;
+    const maxEscapes = 3;
+    let isOpening = false;
+
+    const teaseLines = [
+      '\u00a1Ups! Muy lentos... \u00a1intenta atraparlo!',
+      '\u00bfYa decidieron qui\u00e9n lava los platos? \ud83e\uddfd',
+      'El matrimonio requiere paciencia... \u00a1ya casi!'
+    ];
+
+    function moveButtonRandomly() {
+      const btnW = runawayBtn.offsetWidth || 180;
+      const btnH = runawayBtn.offsetHeight || 48;
+      const pad = 20;
+      const maxX = Math.max(pad, window.innerWidth - btnW - pad);
+      const minY = 70;
+      const maxY = Math.max(minY, window.innerHeight - btnH - 40);
+
+      const currentRect = runawayBtn.getBoundingClientRect();
+      let nextX = pad;
+      let nextY = minY;
+
+      for (let tries = 0; tries < 10; tries++) {
+        nextX = pad + Math.random() * (maxX - pad);
+        nextY = minY + Math.random() * (maxY - minY);
+        const dist = Math.hypot(nextX - currentRect.left, nextY - currentRect.top);
+        if (dist > 95) break;
+      }
+
+      runawayBtn.style.position = 'fixed';
+      runawayBtn.style.left = nextX + 'px';
+      runawayBtn.style.top = nextY + 'px';
+    }
+
+    function resetRunawayButton() {
+      runawayBtn.style.position = '';
+      runawayBtn.style.left = '';
+      runawayBtn.style.top = '';
+    }
+
+    function handleInitialTap() {
+      if (isOpening) return;
+
+      if (escapes < maxEscapes) {
+        teaseMsg.textContent = teaseLines[escapes];
+        escapes++;
+        moveButtonRandomly();
+
+        if (escapes === maxEscapes) {
+          setTimeout(() => {
+            resetRunawayButton();
+            runawayBtn.classList.add('ready');
+            runawayBtn.innerHTML = '\u00a1Ahora s\u00ed! Abrir regalo \u2728';
+            teaseMsg.textContent = 'Ok, ok, ya me quedo quieto \ud83d\ude05 \u00a1T\u00f3came ahora!';
+          }, 550);
+        }
+        return;
+      }
+
+      // Abrir sobre y pasar al juego
+      isOpening = true;
       envelopeStage.classList.add('opening');
 
       setTimeout(() => {
-        envelopeStage.classList.add('hide');
-        giftCard.classList.add('show');
-        giftCard.setAttribute('aria-hidden', 'false');
-        launchConfetti();
-      }, 420);
+        envelopeStage.classList.add('hidden');
+        envelopeStage.setAttribute('aria-hidden', 'true');
+        startGame();
+      }, 480);
     }
 
-    envelopeStage.addEventListener('click', openEnvelope);
-    envelopeStage.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+    runawayBtn.addEventListener('click', handleInitialTap);
+    envelopeBox.addEventListener('click', handleInitialTap);
+
+    /* =========================================
+       PANTALLA 2: MINI-JUEGO ATRAPA TU REGALO
+       ========================================= */
+    const gameArena = document.getElementById('gameArena');
+    const scoreText = document.getElementById('scoreText');
+    const progressFill = document.getElementById('progressFill');
+    const gameToast = document.getElementById('gameToast');
+
+    let score = 0;
+    const goal = 50;
+    let gameActive = false;
+    let fallingItems = [];
+    let spawnTimer = null;
+    let gameLoopId = null;
+    let lastFrameTime = 0;
+
+    function updateScoreUI() {
+      scoreText.textContent = '$' + score + ' / $' + goal + ' USD';
+      const pct = Math.min(100, (score / goal) * 100);
+      progressFill.style.width = pct + '%';
+    }
+
+    function setToast(text, isWarn = false) {
+      gameToast.textContent = text;
+      gameToast.classList.toggle('warn', isWarn);
+    }
+
+    function spawnPopText(x, y, text, typeClass) {
+      const pop = document.createElement('div');
+      pop.className = 'pop-text ' + typeClass;
+      pop.textContent = text;
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+      gameArena.appendChild(pop);
+      setTimeout(() => pop.remove(), 700);
+    }
+
+    function createFallingItem() {
+      if (!gameActive) return;
+
+      const arenaW = gameArena.clientWidth || 320;
+      const itemSize = 64;
+      const x = 10 + Math.random() * Math.max(20, arenaW - itemSize - 20);
+      const roll = Math.random();
+
+      let kind = 'bill';
+      let icon = '\ud83d\udcb5';
+      let tag = '+$10';
+      let value = 10;
+
+      if (roll < 0.44) {
+        kind = 'bill';
+        icon = '\ud83d\udcb5';
+        tag = '+$10';
+        value = 10;
+      } else if (roll < 0.80) {
+        kind = 'heart';
+        icon = Math.random() > 0.5 ? '\ud83d\udc9b' : '\ud83d\udc96';
+        tag = '+$5';
+        value = 5;
+      } else {
+        kind = 'trap';
+        const isBillTrap = Math.random() > 0.5;
+        icon = isBillTrap ? '\ud83e\uddfe' : '\ud83c\udf7d\ufe0f';
+        tag = isBillTrap ? 'Factura' : 'Platos';
+        value = 0;
+      }
+
+      const el = document.createElement('div');
+      el.className = 'falling-item ' + kind;
+      el.innerHTML = '<span class="item-icon">' + icon + '</span><span class="item-tag">' + tag + '</span>';
+
+      const itemObj = {
+        el,
+        kind,
+        tag,
+        value,
+        x,
+        y: -72,
+        speed: 125 + Math.random() * 85, // pixeles por segundo
+        caught: false
+      };
+
+      el.style.transform = 'translate3d(' + itemObj.x + 'px, ' + itemObj.y + 'px, 0)';
+
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!gameActive || itemObj.caught) return;
+        itemObj.caught = true;
+        el.remove();
+
+        const centerX = itemObj.x + 32;
+        const centerY = itemObj.y + 20;
+
+        if (itemObj.kind === 'trap') {
+          const msg = itemObj.tag === 'Factura'
+            ? '\u00a1Eso no! Las facturas se pagan despu\u00e9s \ud83d\ude05'
+            : '\u00a1Esquiva los platos sucios! \ud83e\udee7';
+          setToast(msg, true);
+          spawnPopText(centerX, centerY, '\u00a1Ups!', 'bad');
+          gameArena.classList.remove('arena-shake');
+          void gameArena.offsetWidth;
+          gameArena.classList.add('arena-shake');
+        } else {
+          score = Math.min(goal, score + itemObj.value);
+          updateScoreUI();
+          if (itemObj.kind === 'heart') {
+            spawnPopText(centerX, centerY, '+$5 \ud83d\udc9b', 'love');
+            setToast('\u00a1Puro amor y bendiciones! \u2728', false);
+          } else {
+            spawnPopText(centerX, centerY, '+$10', 'good');
+            setToast('\u00a1Buen reflejo! Sigan atrapando \ud83d\udcb8', false);
+          }
+
+          if (score >= goal) {
+            winGame();
+          }
+        }
+      });
+
+      gameArena.appendChild(el);
+      fallingItems.push(itemObj);
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameActive) return;
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      const arenaH = gameArena.clientHeight || 420;
+
+      fallingItems = fallingItems.filter((item) => {
+        if (item.caught) return false;
+        item.y += item.speed * dt;
+        if (item.y > arenaH + 40) {
+          item.el.remove();
+          return false;
+        }
+        item.el.style.transform = 'translate3d(' + item.x + 'px, ' + item.y + 'px, 0)';
+        return true;
+      });
+
+      gameLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    function stopGameEngine() {
+      gameActive = false;
+      clearInterval(spawnTimer);
+      spawnTimer = null;
+      if (gameLoopId) {
+        cancelAnimationFrame(gameLoopId);
+        gameLoopId = null;
+      }
+      fallingItems.forEach(item => item.el.remove());
+      fallingItems = [];
+    }
+
+    function startGame() {
+      stopGameEngine();
+      score = 0;
+      updateScoreUI();
+      setToast('\u00a1Toca los billetes y corazones que caen!', false);
+      gameArena.innerHTML = '';
+
+      gameStage.classList.remove('hidden');
+      gameStage.setAttribute('aria-hidden', 'false');
+
+      gameActive = true;
+      lastFrameTime = 0;
+      createFallingItem();
+      spawnTimer = setInterval(createFallingItem, 480);
+      gameLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    function winGame() {
+      stopGameEngine();
+      setToast('\u00a1Lo lograron! Desbloqueando regalo... \ud83c\udf89', false);
+      launchConfetti(60);
+
+      setTimeout(() => {
+        gameStage.classList.add('hidden');
+        gameStage.setAttribute('aria-hidden', 'true');
+        giftStage.classList.remove('hidden');
+        giftStage.setAttribute('aria-hidden', 'false');
+        launchConfetti(110);
+      }, 650);
+    }
+
+    /* =========================================
+       PANTALLA 3: ACCIONES DE LA TARJETA
+       ========================================= */
+    document.getElementById('celebrateBtn').addEventListener('click', () => {
+      launchConfetti(95);
     });
-    celebrateBtn.addEventListener('click', launchConfetti);
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      giftStage.classList.add('hidden');
+      giftStage.setAttribute('aria-hidden', 'true');
+
+      // Reiniciar desde el sobre + boton travieso
+      escapes = 0;
+      isOpening = false;
+      envelopeStage.classList.remove('opening', 'hidden');
+      envelopeStage.setAttribute('aria-hidden', 'false');
+      resetRunawayButton();
+      runawayBtn.classList.remove('ready');
+      runawayBtn.innerHTML = 'Abrir regalo \ud83d\udc8c';
+      teaseMsg.textContent = 'Presionen el bot\u00f3n para reclamar su regalo';
+    });
   </script>
 </body>
 </html>
