@@ -42,7 +42,6 @@
       z-index: 60;
     }
 
-    /* Utilidad para alternar pantallas */
     .stage {
       width: 100%;
       display: flex;
@@ -691,7 +690,7 @@
     }
 
     /* =========================================
-       PANTALLA 1: BOTON TRAVIESO
+       PANTALLA 1: BOTON TRAVIESO (6 a 15 intentos)
        ========================================= */
     const envelopeStage = document.getElementById('envelopeStage');
     const envelopeBox = document.getElementById('envelopeBox');
@@ -700,15 +699,44 @@
     const gameStage = document.getElementById('gameStage');
     const giftStage = document.getElementById('giftStage');
 
-    let escapes = 0;
-    const maxEscapes = 3;
-    let isOpening = false;
-
     const teaseLines = [
       '\u00a1Ups! Muy lentos... \u00a1intenta atraparlo!',
       '\u00bfYa decidieron qui\u00e9n lava los platos? \ud83e\uddfd',
-      'El matrimonio requiere paciencia... \u00a1ya casi!'
+      'El matrimonio requiere paciencia... \u00a1sigue intentando!',
+      '\u00a1Casi! Se escap\u00f3 por poquito \ud83c\udfc3',
+      '\u00bfY as\u00ed quieren atrapar el ramo? \ud83d\ude02',
+      'Trabajo en equipo, reci\u00e9n casados... \u00a1otra vez!',
+      '\u00a1Nop! Por aqu\u00ed tampoco era \ud83d\udc40',
+      'Dicen que lo bueno se hace esperar \ud83d\udc8d',
+      '\u00bfSeguros que quieren abrirlo? \u00a1Atr\u00e1penlo!',
+      '\u00a1Reflejos de reci\u00e9n casados a prueba! \u26a1',
+      'Se mueve m\u00e1s r\u00e1pido que la fiesta \ud83c\udfb6',
+      'Un poquito m\u00e1s de punter\u00eda... \ud83c\udfaf',
+      '\u00a1Jaja, ni cerca! Vamos de nuevo \ud83d\ude1c',
+      '\u00bfQui\u00e9n de los dos est\u00e1 tocando la pantalla? \ud83e\udd14',
+      '\u00a1Uy, casi me alcanzan! Un intento m\u00e1s...'
     ];
+
+    function getRandomEscapes() {
+      return Math.floor(Math.random() * (15 - 6 + 1)) + 6;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    let escapes = 0;
+    let maxEscapes = getRandomEscapes();
+    let activeTeaseLines = shuffleArray(teaseLines);
+    let isOpening = false;
+    let isSettling = false;
 
     function moveButtonRandomly() {
       const btnW = runawayBtn.offsetWidth || 180;
@@ -741,25 +769,26 @@
     }
 
     function handleInitialTap() {
-      if (isOpening) return;
+      if (isOpening || isSettling) return;
 
       if (escapes < maxEscapes) {
-        teaseMsg.textContent = teaseLines[escapes];
+        teaseMsg.textContent = activeTeaseLines[escapes % activeTeaseLines.length];
         escapes++;
         moveButtonRandomly();
 
         if (escapes === maxEscapes) {
+          isSettling = true;
           setTimeout(() => {
             resetRunawayButton();
             runawayBtn.classList.add('ready');
-            runawayBtn.innerHTML = '\u00a1Ahora s\u00ed! Abrir regalo \u2728';
-            teaseMsg.textContent = 'Ok, ok, ya me quedo quieto \ud83d\ude05 \u00a1T\u00f3came ahora!';
+            runawayBtn.innerHTML = 'Abrir regalo \u2728';
+            teaseMsg.textContent = 'Bueno, ahora s\u00ed, \u00e1brelo';
+            isSettling = false;
           }, 550);
         }
         return;
       }
 
-      // Abrir sobre y pasar al juego
       isOpening = true;
       envelopeStage.classList.add('opening');
 
@@ -852,7 +881,7 @@
         value,
         x,
         y: -72,
-        speed: 125 + Math.random() * 85, // pixeles por segundo
+        speed: 125 + Math.random() * 85,
         caught: false
       };
 
@@ -973,9 +1002,11 @@
       giftStage.classList.add('hidden');
       giftStage.setAttribute('aria-hidden', 'true');
 
-      // Reiniciar desde el sobre + boton travieso
       escapes = 0;
+      maxEscapes = getRandomEscapes();
+      activeTeaseLines = shuffleArray(teaseLines);
       isOpening = false;
+      isSettling = false;
       envelopeStage.classList.remove('opening', 'hidden');
       envelopeStage.setAttribute('aria-hidden', 'false');
       resetRunawayButton();
